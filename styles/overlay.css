@@ -1,0 +1,20 @@
+.overlay{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  opacity:0;
+  transition: opacity 160ms linear;
+}
+
+.overlay.is-visible{
+  opacity:1;
+  pointer-events:auto;
+}
+
+.overlay__bottom{
+  position:absolute;
+  left:0; right:0; bottom:0;
+  padding: var(--pad);
+  padding-bottom: calc(var(--pad) + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,0));
+}

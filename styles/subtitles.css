@@ -1,0 +1,235 @@
+:root{
+  --sub-font-size: 20px;
+  --sub-bg: rgba(0,0,0,.35);
+  --sub-bottom-gap: 86px; /* コントロールと被らない最低限スペース */
+  --sub-gap: 10px;
+
+  /* animations */
+  --sub-ease: cubic-bezier(.2,.85,.2,1);
+  --sub-in-ms: 220ms;
+  --sub-out-ms: 160ms;
+  --sub-scroll-ms: 240ms;
+}
+
+/* ========== ネイティブ字幕（<track>） ========== */
+video::cue{
+  font-size: var(--sub-font-size);
+  color: rgba(255,255,255,.95);
+  background: var(--sub-bg);
+  text-shadow: 0 2px 6px rgba(0,0,0,.9);
+  line-height: 1.35;
+}
+
+/* WebVTT REGION（ネイティブ側） */
+video::cue-region{
+  background: transparent;
+}
+
+/* ========== カスタム字幕（v0.7: WebVTT完全寄せ+scroll:up+色） ========== */
+.subOverlay{
+  position:absolute;
+  inset:0;
+  z-index: 1;
+  pointer-events:none;
+  opacity:0;
+  transform: translateZ(0);
+  transition: opacity 140ms linear;
+}
+.subOverlay.is-on{ opacity:1; }
+
+/* layers */
+.subDefaultLayer,
+.subRegionLayer{
+  position:absolute;
+  inset:0;
+}
+
+.subCueBox{
+  position:absolute;
+  max-width: 96vw;
+  max-height: 96vh;
+  pointer-events:none;
+  will-change: transform, opacity;
+}
+
+.subCueBox.is-enter{
+  animation: subIn var(--sub-in-ms) var(--sub-ease) both;
+}
+.subCueBox.is-leave{
+  animation: subOut var(--sub-out-ms) ease both;
+}
+
+.subCueText{
+  font-size: var(--sub-font-size);
+  line-height: 1.35;
+  color: rgba(255,255,255,.95);
+  white-space: pre-line;
+
+  padding: 6px 10px;
+  border-radius: 14px;
+  background: var(--sub-bg);
+
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+
+  transform: translateZ(0);
+}
+
+.subRun{
+  white-space: pre-wrap;
+}
+
+/* ruby */
+.subRuby{
+  display: inline-flex;
+  align-items: baseline;
+}
+.subRuby ruby{ ruby-position: over; }
+.subRuby rt{
+  font-size: 0.55em;
+  opacity: 0.95;
+}
+
+/* vertical writing */
+.subCueText.vertical-rl{ writing-mode: vertical-rl; }
+.subCueText.vertical-lr{ writing-mode: vertical-lr; }
+
+/* regions (WebVTT REGION) */
+.subRegion{
+  position:absolute;
+  overflow:hidden;
+  pointer-events:none;
+  border-radius: 14px;
+  background: transparent; /* ::cue-region で上書きされる */
+  transform: translateZ(0);
+}
+
+.subRegionInner{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  gap: 8px;
+  padding: 6px;
+  overflow:hidden;
+  will-change: transform;
+}
+
+.subRegionInner.is-scroll{
+  transition: transform var(--sub-scroll-ms) var(--sub-ease);
+}
+
+.subRegionCue{
+  display:block;
+}
+.subRegionCue.is-enter{
+  animation: subIn var(--sub-in-ms) var(--sub-ease) both;
+}
+.subRegionCue .subCueText{
+  border-radius: 12px;
+}
+
+/* ========== 字幕パネル ========== */
+.ccPanel{
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(255,255,255,.10);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: none;
+  color: rgba(255,255,255,.92);
+}
+.ccPanel.is-open{ display:block; }
+
+.ccRow{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.ccRow label{
+  color: rgba(255,255,255,.85);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.ccMini{
+  display:flex;
+  align-items:center;
+  gap: 8px;
+}
+
+.ccGrow{
+  flex: 1;
+  justify-content:flex-end;
+}
+
+.ccValue{
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  color: rgba(255,255,255,.85);
+  min-width: 64px;
+  text-align: right;
+}
+
+.ccBtn{
+  border:0;
+  background: rgba(255,255,255,.12);
+  color: rgba(255,255,255,.92);
+  border-radius: 12px;
+  padding: 8px 10px;
+  cursor:pointer;
+}
+.ccBtn:active{ transform: translateY(1px); }
+
+.ccBtnMini{
+  padding: 8px 10px;
+  min-width: 36px;
+}
+
+.ccSelect{
+  border:0;
+  border-radius: 12px;
+  padding: 8px 10px;
+  background: rgba(255,255,255,.12);
+  color: rgba(255,255,255,.92);
+}
+
+.ccInput{
+  border:0;
+  border-radius: 12px;
+  padding: 8px 10px;
+  background: rgba(255,255,255,.12);
+  color: rgba(255,255,255,.92);
+  outline: none;
+  width: min(42vw, 320px);
+}
+.ccInput::placeholder{ color: rgba(255,255,255,.55); }
+
+.ccHint{
+  font-size: 12px;
+  color: rgba(255,255,255,.70);
+}
+
+/* ========== Animations ========== */
+@keyframes subIn{
+  from { opacity: 0; transform: translateY(10px) scale(.99); filter: blur(1px); }
+  to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@keyframes subOut{
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to   { opacity: 0; transform: translateY(8px) scale(.99); }
+}
+
+/* motion off */
+@media (prefers-reduced-motion: reduce){
+  .subCueBox.is-enter,
+  .subCueBox.is-leave,
+  .subRegionCue.is-enter{ animation: none !important; }
+  .subRegionInner.is-scroll{ transition: none !important; }
+  .subOverlay{ transition: none !important; }
+}

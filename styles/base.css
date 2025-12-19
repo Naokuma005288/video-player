@@ -1,0 +1,26 @@
+:root{
+  --pad: 14px;
+  --rad: 14px;
+  --fg: rgba(255,255,255,.92);
+  --muted: rgba(255,255,255,.65);
+}
+
+*{ box-sizing:border-box; }
+html,body{ height:100%; margin:0; background:#000; }
+body{ overscroll-behavior:none; }
+
+.app{
+  position:fixed;
+  inset:0;
+  background:#000;
+  touch-action: manipulation;
+}
+
+.video{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain; /* v0.1は「切らない」 */
+  background:#000;
+}
